@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier 3D — maquette</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F5F7}
+a{color:#2563EB}a:hover{color:#1D4ED8}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+body{margin:0;background:#F5F5F7}
+a{color:#2563EB}a:hover{color:#1D4ED8}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+input[type=range]{accent-color:#2563EB;width:100%}
+body{margin:0;background:#F5F5F7}
+a{color:#2563EB}a:hover{color:#1D4ED8}
+button{font:inherit;color:inherit;cursor:pointer}
+.tile svg{transition:transform .5s ease}
+.tile:hover svg{transform:rotate(-8deg) scale(1.06)}
+.tile:hover{background:#FFFFFF}
+@media (prefers-reduced-motion: reduce){.tile svg{transition:none}.tile:hover svg{transform:none}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/vue/3.4.21/vue.global.prod.min.js"></script>
+</head>
+<body>
+<div id="app"><component :is="screen"></component></div>
+<script type="text/x-template" id="t-home"><div><div style="min-height: 100vh; box-sizing: border-box; font-family: Inter, system-ui, sans-serif; color: #1D1D1F; background: #F5F5F7; padding: 24px 32px 40px; display: flex; flex-direction: column; gap: 28px">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px">
+<div style="display: flex; align-items: center; gap: 10px; flex: 0 0 auto">
+<svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,14 86,32 50,50 14,32" fill="#93C5FD"></polygon><polygon points="14,32 50,50 50,88 14,70" fill="#3B82F6"></polygon><polygon points="50,50 86,32 86,70 50,88" fill="#1D4ED8"></polygon></svg>
+<span style="font-size: 20px; font-weight: 700; letter-spacing: -0.02em">Atelier</span>
+</div>
+<div style="flex: 1 1 420px; display: flex; flex-direction: column; gap: 8px; max-width: 640px; margin: 0 auto">
+<label style="display: flex; align-items: center; gap: 10px; background: #FFFFFF; border-radius: 14px; padding: 0 16px; height: 48px; box-shadow: 0 1px 3px rgba(0,0,0,.08)">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6E6E73" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+<input :value="q" @input="onQ" aria-label="Chercher un modèle" placeholder="Chercher… « grille ruche », « PETG été », « support »" style="border: 0; outline: none; flex: 1; font: inherit; font-size: 16px; background: transparent; color: #1D1D1F; min-width: 0">
+</label>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px">
+<template v-for="h in hints">
+<button @click="h.go" style="border: 0; background: #E8E8ED; border-radius: 999px; padding: 6px 12px; color: #3A3A3C">{{ h.label }}</button>
+</template>
+</div>
+</div>
+<a href="#creer" style="flex: 0 0 auto; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 12px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,.08); color: #1D4ED8; text-decoration: none; font-weight: 600; font-size: 14px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"></path></svg>Créer</a>
+<a href="#bobines" style="flex: 0 0 auto; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 12px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,.08); color: #1D1D1F; text-decoration: none; font-weight: 600; font-size: 14px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3"></circle></svg>Bobines</a>
+<button style="flex: 0 0 auto; border: 0; background: #1D1D1F; color: #FFFFFF; border-radius: 12px; height: 44px; padding: 0 18px; font-weight: 600; display: flex; align-items: center; gap: 8px">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Ajouter un fichier</button>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start">
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 32px">
+
+<template v-if="showHome">
+<section style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: baseline; justify-content: space-between">
+<h2 style="margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em">En ce moment</h2>
+<span style="font-size: 13px; color: #6E6E73">6 sur 195 modèles</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px">
+<template v-for="m in now">
+<button class="tile" @click="m.pick" :style="`border: 0; text-align: left; background: #FBFBFD; border-radius: 18px; padding: 10px; display: flex; flex-direction: column; gap: 8px; ${m.ring}`">
+<div style="height: 112px; border-radius: 12px; background: #EEF0F3; display: flex; align-items: center; justify-content: center">
+<svg viewBox="0 0 100 100" width="84" height="84" aria-hidden="true"><polygon :points="m.t" :fill="m.ct" stroke="rgba(0,0,0,.08)" stroke-linejoin="round"></polygon><polygon :points="m.l" :fill="m.cl" stroke="rgba(0,0,0,.08)" stroke-linejoin="round"></polygon><polygon :points="m.r" :fill="m.cr" stroke="rgba(0,0,0,.08)" stroke-linejoin="round"></polygon></svg>
+</div>
+<div style="font-size: 14px; font-weight: 600; line-height: 1.25; padding: 0 2px">{{ m.name }}</div>
+<div :style="`font-size: 12px; font-weight: 500; padding: 0 2px; ${m.statusStyle}`">{{ m.status }}</div>
+</button>
+</template>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: baseline; justify-content: space-between">
+<h2 style="margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em">Vos piles</h2>
+<span style="font-size: 13px; color: #6E6E73">Rangées automatiquement</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 18px">
+<template v-for="p in piles">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<button class="tile" @click="p.open" :aria-label="`Ouvrir la pile ${p.name}`" style="border: 0; background: transparent; padding: 10px 8px 0; position: relative; height: 138px">
+<div style="position: absolute; left: 22px; right: 22px; top: 0; bottom: 18px; background: #DCDFE5; border-radius: 16px; transform: rotate(-5deg)"></div>
+<div style="position: absolute; left: 16px; right: 16px; top: 4px; bottom: 12px; background: #E6E8EC; border-radius: 16px; transform: rotate(3deg)"></div>
+<div style="position: absolute; left: 10px; right: 10px; top: 8px; bottom: 6px; background: #F7F7F9; border-radius: 16px; box-shadow: 0 2px 6px rgba(0,0,0,.08); display: flex; align-items: center; justify-content: center">
+<svg viewBox="0 0 100 100" width="80" height="80" aria-hidden="true"><polygon :points="p.f.t" :fill="p.f.ct" stroke="rgba(0,0,0,.08)" stroke-linejoin="round"></polygon><polygon :points="p.f.l" :fill="p.f.cl" stroke="rgba(0,0,0,.08)" stroke-linejoin="round"></polygon><polygon :points="p.f.r" :fill="p.f.cr" stroke="rgba(0,0,0,.08)" stroke-linejoin="round"></polygon></svg>
+</div>
+</button>
+<div style="padding: 0 10px; display: flex; flex-direction: column; gap: 2px">
+<div style="font-size: 15px; font-weight: 600">{{ p.name }}</div>
+<div style="font-size: 13px; color: #6E6E73">{{ p.count }} modèles</div>
+<template v-if="p.ask">
+<div style="margin-top: 6px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; color: #1D4ED8; font-weight: 500">Nouvelle pile proposée</span>
+<div style="display: flex; gap: 6px">
+<button @click="keep" style="border: 0; background: #2563EB; color: #FFFFFF; border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600">Garder</button>
+<button @click="dismiss" style="border: 0; background: #E8E8ED; border-radius: 999px; padding: 6px 12px; font-size: 12px">Non merci</button>
+</div>
+</div>
+</template>
+</div>
+</div>
+</template>
+</div>
+</section>
+</template>
+
+<template v-if="showList">
+<section style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 12px">
+<button @click="back" aria-label="Retour à l'accueil" style="border: 0; background: #FFFFFF; width: 44px; height: 44px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); display: flex; align-items: center; justify-content: center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1D1D1F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<h2 style="margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em">{{ listTitle }}</h2>
+<span style="font-size: 13px; color: #6E6E73">{{ listCount }}</span>
+</div>
+<template v-if="empty">
+<p style="margin: 0; font-size: 15px; color: #6E6E73">Rien trouvé. Essayez un autre mot, une matière ou une saison.</p>
+</template>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px">
+<template v-for="m in list">
+<button class="tile" @click="m.pick" :style="`border: 0; text-align: left; background: #FBFBFD; border-radius: 18px; padding: 10px; display: flex; flex-direction: column; gap: 8px; ${m.ring}`">
+<div style="height: 112px; border-radius: 12px; background: #EEF0F3; display: flex; align-items: center; justify-content: center">
+<svg viewBox="0 0 100 100" width="84" height="84" aria-hidden="true"><polygon :points="m.t" :fill="m.ct" stroke="rgba(0,0,0,.08)" stroke-linejoin="round"></polygon><polygon :points="m.l" :fill="m.cl" stroke="rgba(0,0,0,.08)" stroke-linejoin="round"></polygon><polygon :points="m.r" :fill="m.cr" stroke="rgba(0,0,0,.08)" stroke-linejoin="round"></polygon></svg>
+</div>
+<div style="font-size: 14px; font-weight: 600; line-height: 1.25; padding: 0 2px">{{ m.name }}</div>
+<div style="font-size: 12px; color: #6E6E73; padding: 0 2px">{{ m.material }} · {{ m.last }}</div>
+</button>
+</template>
+</div>
+</section>
+</template>
+</main>
+
+<aside style="flex: 1 1 320px; max-width: 380px; min-width: 0; background: #FFFFFF; border-radius: 22px; box-shadow: 0 1px 3px rgba(0,0,0,.06); padding: 18px; display: flex; flex-direction: column; gap: 16px">
+<div style="height: 200px; border-radius: 16px; background: #EEF0F3; display: flex; align-items: center; justify-content: center">
+<svg viewBox="0 0 100 100" width="150" height="150" aria-hidden="true"><polygon :points="s.t" :fill="s.ct" stroke="rgba(0,0,0,.08)" stroke-linejoin="round"></polygon><polygon :points="s.l" :fill="s.cl" stroke="rgba(0,0,0,.08)" stroke-linejoin="round"></polygon><polygon :points="s.r" :fill="s.cr" stroke="rgba(0,0,0,.08)" stroke-linejoin="round"></polygon></svg>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="align-self: flex-start; font-size: 12px; font-weight: 600; background: #EEF2FF; color: #1D4ED8; border-radius: 999px; padding: 4px 10px">{{ s.pile }}</span>
+<h3 style="margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2">{{ s.name }}</h3>
+</div>
+<dl style="margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 10px 16px; font-size: 14px">
+<dt style="color: #6E6E73">Matière</dt><dd style="margin: 0; font-weight: 500">{{ s.material }}</dd>
+<dt style="color: #6E6E73">Dernière fois</dt><dd style="margin: 0; font-weight: 500">{{ s.last }}</dd>
+<dt style="color: #6E6E73">Sur</dt><dd style="margin: 0; font-weight: 500">{{ s.printerName }}</dd>
+<dt style="color: #6E6E73">Imprimé</dt><dd style="margin: 0; font-weight: 500">{{ s.times }}</dd>
+</dl>
+<div style="height: 1px; background: #E8E8ED"></div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 13px; font-weight: 600; color: #3A3A3C">Imprimer sur</span>
+<template v-for="pr in printers">
+<button @click="pr.pick" :style="`border: 0; text-align: left; border-radius: 14px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; ${pr.style}`">
+<span style="font-size: 14px; font-weight: 600">{{ pr.name }}</span>
+<span :style="`font-size: 12px; ${pr.stateStyle}`">{{ pr.state }}</span>
+</button>
+</template>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 13px; font-weight: 600; color: #3A3A3C">Filament proposé</span><span style="font-size: 12px; color: #6E6E73">{{ need }} g nécessaires</span></div>
+<template v-for="f in fil">
+<div style="display: flex; align-items: center; gap: 10px; background: #F5F5F7; border-radius: 12px; padding: 8px 12px">
+<span :style="`width: 22px; height: 22px; border-radius: 50%; flex: 0 0 auto; background: ${f.hex}; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12)`"></span>
+<div style="flex: 1; min-width: 0"><div style="font-size: 13px; font-weight: 600">{{ f.label }}</div><div style="font-size: 12px; color: #6E6E73">{{ f.where }}</div></div>
+<span style="font-size: 12px; font-weight: 600">{{ f.g }} g</span>
+</div>
+</template>
+<span :style="`font-size: 12px; font-weight: 500; ${filStyle}`">{{ filMsg }}</span>
+</div>
+<button @click="print" style="border: 0; background: #2563EB; color: #FFFFFF; border-radius: 14px; height: 50px; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 10px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"></path><rect x="3" y="9" width="18" height="8" rx="2"></rect><path d="M7 14h10v7H7z"></path></svg>Imprimer</button>
+<template v-if="toast">
+<p style="margin: 0; font-size: 13px; color: #15803D; font-weight: 500; text-align: center">{{ toast }}</p>
+</template>
+<template v-if="noToast">
+<p style="margin: 0; font-size: 12px; color: #6E6E73; text-align: center">Ouvre le slicer de l'imprimante, déjà réglé.</p>
+</template>
+</aside>
+</div>
+</div></div></script>
+<script type="text/x-template" id="t-bobines"><div><div style="min-height: 100vh; box-sizing: border-box; font-family: Inter, system-ui, sans-serif; color: #1D1D1F; background: #F5F5F7; padding: 24px 32px 40px; display: flex; flex-direction: column; gap: 28px">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
+<a href="#" style="display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 14px; border-radius: 12px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,.08); color: #1D1D1F; text-decoration: none; font-weight: 600; font-size: 14px">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Modèles</a>
+<div style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 2px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.02em">Bobines</h1>
+<span style="font-size: 14px; color: #6E6E73">{{ summary }}</span>
+</div>
+<button @click="toggleForm" style="border: 0; background: #1D1D1F; color: #FFFFFF; border-radius: 12px; height: 44px; padding: 0 18px; font-weight: 600; display: flex; align-items: center; gap: 8px">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Ajouter une bobine</button>
+</header>
+
+<template v-if="showForm">
+<form @submit="save" style="background: #FFFFFF; border-radius: 20px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,.06); display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #3A3A3C; flex: 1 1 140px">Matière
+<select :value="fMat" @input="onMat" style="height: 44px; border-radius: 10px; border: 1px solid #D2D2D7; padding: 0 10px; background: #FFFFFF; font-weight: 400">
+<option>PLA</option><option>PETG</option><option>TPU</option><option>ABS</option>
+</select></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #3A3A3C; flex: 1 1 160px">Couleur
+<input :value="fCol" @input="onCol" placeholder="ex. rouge" style="height: 44px; box-sizing: border-box; border-radius: 10px; border: 1px solid #D2D2D7; padding: 0 12px; font-weight: 400"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #3A3A3C; flex: 1 1 120px">Poids restant (g)
+<input type="number" :value="fG" @input="onG" style="height: 44px; box-sizing: border-box; border-radius: 10px; border: 1px solid #D2D2D7; padding: 0 12px; font-weight: 400"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #3A3A3C; flex: 1 1 160px">Emplacement
+<select :value="fWhere" @input="onWhere" style="height: 44px; border-radius: 10px; border: 1px solid #D2D2D7; padding: 0 10px; background: #FFFFFF; font-weight: 400">
+<option>Étagère A</option><option>Étagère B</option><option>Boîte à restes</option><option>AMS 1</option><option>AMS 2</option><option>AMS 3</option><option>AMS 4</option>
+</select></label>
+<button type="submit" style="border: 0; background: #2563EB; color: #FFFFFF; border-radius: 12px; height: 44px; padding: 0 20px; font-weight: 600">Enregistrer</button>
+</form>
+</template>
+
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.01em">Dans l'AMS</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px">
+<template v-for="a in ams">
+<div style="background: #FFFFFF; border-radius: 16px; padding: 14px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.05)">
+<span style="font-size: 12px; font-weight: 700; color: #6E6E73; width: 18px">{{ a.slot }}</span>
+<span :style="`width: 28px; height: 28px; border-radius: 50%; flex: 0 0 auto; background: ${a.hex}; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12)`"></span>
+<div style="min-width: 0"><div style="font-size: 14px; font-weight: 600">{{ a.label }}</div><div style="font-size: 12px; color: #6E6E73">{{ a.grams }}</div></div>
+</div>
+</template>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.01em">Toutes les bobines</h2>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<template v-for="c in filters">
+<button @click="c.pick" :style="`border: 0; border-radius: 999px; padding: 8px 14px; font-size: 13px; font-weight: 500; ${c.style}`">{{ c.label }}</button>
+</template>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px">
+<template v-for="s in spools">
+<div style="background: #FFFFFF; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 1px 2px rgba(0,0,0,.05)">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="#E8E8ED"></circle><circle cx="28" cy="28" :r="s.radius" :fill="s.hex" stroke="rgba(0,0,0,.12)"></circle><circle cx="28" cy="28" r="9" fill="#FFFFFF" stroke="rgba(0,0,0,.12)"></circle></svg>
+<template v-if="s.rest">
+<span style="font-size: 11px; font-weight: 600; background: #FEF3C7; color: #92400E; border-radius: 999px; padding: 4px 10px">Reste</span>
+</template>
+</div>
+<div style="font-size: 15px; font-weight: 600">{{ s.label }}</div>
+<div style="height: 6px; border-radius: 3px; background: #E8E8ED; overflow: hidden"><div :style="`height: 6px; background: #1D1D1F; width: ${s.pct}%`"></div></div>
+<div style="display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: #6E6E73"><span>{{ s.g }} g</span><span>{{ s.where }}</span></div>
+</div>
+</template>
+</div>
+<p style="margin: 0; font-size: 13px; color: #6E6E73; max-width: 640px">Quand vous imprimez, l'app propose la bonne bobine. S'il n'en reste pas assez sur une seule, elle combine les restes de même matière et couleur : l'AMS passe de l'une à l'autre.</p>
+</section>
+</div></div></script>
+<script type="text/x-template" id="t-creer"><div><div style="min-height: 100vh; box-sizing: border-box; font-family: Inter, system-ui, sans-serif; color: #1D1D1F; background: #F5F5F7; padding: 24px 32px 40px; display: flex; flex-direction: column; gap: 24px">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
+<a href="#" style="display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 14px; border-radius: 12px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,.08); color: #1D1D1F; text-decoration: none; font-weight: 600; font-size: 14px">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Modèles</a>
+<div style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 2px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.02em">Créer une pièce</h1>
+<span style="font-size: 14px; color: #6E6E73">Add-on IA · l'IA écrit le modèle en OpenSCAD, vous gardez la main sur les cotes</span>
+</div>
+<div style="display: flex; align-items: center; gap: 6px; background: #E8E8ED; border-radius: 12px; padding: 4px">
+<template v-for="e in engines">
+<button @click="e.pick" :style="`border: 0; border-radius: 9px; height: 36px; padding: 0 14px; font-size: 14px; font-weight: 600; ${e.style}`">{{ e.name }}</button>
+</template>
+</div>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+
+<section style="flex: 1 1 300px; max-width: 380px; background: #FFFFFF; border-radius: 22px; padding: 18px; box-shadow: 0 1px 3px rgba(0,0,0,.06); display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 700">1 · Photos et demande</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<div data-picture-slot style="aspect-ratio: 1 / 1; border-radius: 14px; background: #EEF0F3; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #6E6E73">Photo du guidon</div>
+<div data-picture-slot style="aspect-ratio: 1 / 1; border-radius: 14px; background: #EEF0F3; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #6E6E73">Photo de la sonnette</div>
+</div>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #3A3A3C">Ce que vous voulez
+<textarea rows="3" style="border-radius: 12px; border: 1px solid #D2D2D7; padding: 10px 12px; font-size: 14px; font-weight: 400; resize: vertical">Fais-moi une pièce pour fixer cette sonnette sur le guidon.</textarea></label>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 13px; font-weight: 600; color: #3A3A3C">Une mesure pour l'échelle</span>
+<span style="font-size: 12px; color: #6E6E73">Diamètre du guidon au pied à coulisse, ou une pièce de 1 € sur la photo.</span>
+<div style="display: flex; gap: 8px">
+<input aria-label="Ce que vous avez mesuré" value="Diamètre du guidon" style="flex: 1; min-width: 0; height: 44px; box-sizing: border-box; border-radius: 12px; border: 1px solid #D2D2D7; padding: 0 12px; font-size: 14px">
+<input aria-label="Valeur en millimètres" value="22,2 mm" style="width: 96px; height: 44px; box-sizing: border-box; border-radius: 12px; border: 1px solid #D2D2D7; padding: 0 12px; font-size: 14px">
+</div>
+</div>
+<button @click="regen" style="border: 0; background: #1D1D1F; color: #FFFFFF; border-radius: 14px; height: 48px; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"></path><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"></path></svg>Générer 3 propositions</button>
+<span style="font-size: 12px; color: #6E6E73; text-align: center">{{ genNote }}</span>
+</section>
+
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 700">2 · Choisissez une proposition</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px">
+<template v-for="v in variants">
+<button @click="v.pick" :style="`border: 0; text-align: left; background: #FFFFFF; border-radius: 18px; padding: 10px; display: flex; flex-direction: column; gap: 8px; ${v.ring}`">
+<div style="height: 120px; border-radius: 12px; background: #EEF0F3; display: flex; align-items: center; justify-content: center">
+<svg viewBox="0 0 100 100" width="96" height="96" aria-hidden="true">
+<rect :x="v.tabX" y="8" :width="v.tabW" height="26" rx="3" fill="#3B82F6"></rect>
+<circle cx="50" cy="56" r="26" fill="none" stroke="#1D4ED8" stroke-width="9"></circle>
+<rect :x="v.gapX" y="76" :width="v.gapW" height="16" fill="#EEF0F3"></rect>
+<rect :x="v.earX" y="80" :width="v.earW" height="12" rx="2" fill="#1D4ED8"></rect>
+</svg>
+</div>
+<div style="font-size: 14px; font-weight: 600">{{ v.name }}</div>
+<div style="font-size: 12px; color: #6E6E73; line-height: 1.35">{{ v.note }}</div>
+</button>
+</template>
+</div>
+</section>
+
+<section style="background: #FFFFFF; border-radius: 22px; padding: 18px; box-shadow: 0 1px 3px rgba(0,0,0,.06); display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 700">3 · Ajustez : {{ sel.name }}</h2>
+<span style="font-size: 12px; color: #6E6E73">Code écrit par {{ engineName }} · recompilé en direct</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 16px">
+<pre style="flex: 999 1 380px; min-width: 0; margin: 0; background: #1C1C1E; color: #E5E5EA; border-radius: 14px; padding: 16px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12.5px; line-height: 1.6; overflow-x: auto; white-space: pre">{{ code }}</pre>
+<div style="flex: 1 1 220px; display: flex; flex-direction: column; gap: 14px">
+<template v-for="p in params">
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #3A3A3C">
+<span style="display: flex; justify-content: space-between"><span>{{ p.label }}</span><span style="font-weight: 500; color: #1D4ED8">{{ p.val }} mm</span></span>
+<input type="range" :min="p.min" :max="p.max" :step="p.step" :value="p.val" @input="p.on"></label>
+</template>
+</div>
+</div>
+<div style="height: 1px; background: #E8E8ED"></div>
+<template v-for="c in chat">
+<div :style="`font-size: 13px; line-height: 1.4; ${c.style}`">{{ c.text }}</div>
+</template>
+<form @submit="ask" style="display: flex; gap: 8px">
+<input :value="draft" @input="onDraft" aria-label="Demander une modification" placeholder="Demander une modification… « plus épais », « diamètre 31,8 »" style="flex: 1; min-width: 0; height: 44px; box-sizing: border-box; border-radius: 12px; border: 1px solid #D2D2D7; padding: 0 12px; font-size: 14px">
+<button type="submit" style="border: 0; background: #E8E8ED; border-radius: 12px; height: 44px; padding: 0 16px; font-weight: 600">Envoyer</button>
+</form>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end">
+<button @click="save" style="border: 0; background: #E8E8ED; border-radius: 14px; height: 48px; padding: 0 18px; font-weight: 600">Ajouter à la bibliothèque</button>
+<a href="#" style="background: #2563EB; color: #FFFFFF; border-radius: 14px; height: 48px; padding: 0 22px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Imprimer</a>
+</div>
+<template v-if="saved">
+<p style="margin: 0; font-size: 13px; color: #15803D; font-weight: 500; text-align: right">Rangé dans la pile « Réparations », avec son code et ses cotes.</p>
+</template>
+</section>
+</div>
+</div>
+</div></div></script>
+<script>
+const { createApp, reactive, computed, ref } = Vue;
+class DCLogic { constructor() { this.props = {}; this.state = reactive({}); } setState(o) { Object.assign(this.state, o); } }
+function mk(tpl, code) {
+  const Comp = new Function('DCLogic', code + '\nreturn Component;')(DCLogic);
+  return { template: tpl, setup() {
+    const inst = new Comp();
+    const V = computed(() => inst.renderVals());
+    const out = {};
+    Object.keys(inst.renderVals()).forEach(k => Object.defineProperty(out, k, { get: () => V.value[k], enumerable: true }));
+    return out;
+  } };
+}
+const screens = { "home": mk("#t-home", "\nclass Component extends DCLogic {\nrenderVals() {\nvar self = this, st = this.state || {};\nvar q = st.q || '', pile = st.pile || null, sel = st.sel || 'm1', prSel = st.printer || 'atelier';\nvar SH = {\nbox: { t: '50,18 82,34 50,50 18,34', l: '18,34 50,50 50,84 18,68', r: '50,50 82,34 82,68 50,84' },\nplate: { t: '50,30 88,49 50,68 12,49', l: '12,49 50,68 50,77 12,58', r: '50,68 88,49 88,58 50,77' },\ncyl: { t: '24,30 37,23 63,23 76,30 63,37 37,37', l: '24,30 37,37 50,37 50,80 37,80 24,73', r: '50,37 63,37 76,30 76,73 63,80 50,80' }\n};\nvar PAL = {\nwhite: { ct: '#FFFFFF', cl: '#E1E4E8', cr: '#C6CBD2' },\norange: { ct: '#FDBA74', cl: '#F97316', cr: '#C2410C' },\nblack: { ct: '#6B7280', cl: '#374151', cr: '#1F2937' },\ngreen: { ct: '#86EFAC', cl: '#22C55E', cr: '#15803D' },\nblue: { ct: '#93C5FD', cl: '#3B82F6', cr: '#1D4ED8' },\nyellow: { ct: '#FDE68A', cl: '#F59E0B', cr: '#B45309' }\n};\nvar M = [\n{ id: 'm1', name: 'Grille \u00e0 reine 10 cadres', pile: 'Ruches', material: 'PETG jaune', color: 'yellow', shape: 'plate', last: 'En cours', pr: 'Atelier', times: '4 fois', status: 'En impression \u00b7 62 %', kind: 'run', tags: '\u00e9t\u00e9 ruche grille' },\n{ id: 'm2', name: 'Support iPad mural', pile: 'Maison', material: 'PLA blanc', color: 'white', shape: 'box', last: 'Jamais', pr: '\u2014', times: 'Jamais', status: 'Ajout\u00e9 hier', kind: 'new', tags: 'support', sup: 1 },\n{ id: 'm3', name: 'Support cam\u00e9ra Jetson', pile: 'Robotique', material: 'PETG noir', color: 'black', shape: 'box', last: '11 d\u00e9c. 2026', pr: 'Bureau', times: '2 fois', status: 'Ajout\u00e9 hier', kind: 'new', tags: 'support', sup: 1 },\n{ id: 'm4', name: 'Nourrisseur couvre-cadre', pile: 'Ruches', material: 'PETG orange', color: 'orange', shape: 'cyl', last: '3 ao\u00fbt 2026', pr: 'Atelier', times: '7 fois', status: 'Souvent ressorti', kind: 'fav', tags: '\u00e9t\u00e9 ruche' },\n{ id: 'm5', name: 'Crochet v\u00e9lo', pile: 'Atelier', material: 'PETG bleu', color: 'blue', shape: 'cyl', last: '18 juil. 2026', pr: 'Atelier', times: '3 fois', status: 'Souvent ressorti', kind: 'fav', tags: '\u00e9t\u00e9' },\n{ id: 'm6', name: 'Bo\u00eete \u00e0 piles AA', pile: 'Atelier', material: 'PLA vert', color: 'green', shape: 'box', last: '2 nov. 2026', pr: 'Bureau', times: '5 fois', status: 'Souvent ressorti', kind: 'fav', tags: '' },\n{ id: 'm7', name: 'Entr\u00e9e de ruche anti-frelon', pile: 'Ruches', material: 'PETG jaune', color: 'yellow', shape: 'plate', last: '22 juil. 2026', pr: 'Atelier', times: '6 fois', tags: '\u00e9t\u00e9 ruche frelon' },\n{ id: 'm8', name: 'Pied de stand de recharge', pile: 'Maison', material: 'PLA blanc', color: 'white', shape: 'cyl', last: '12 d\u00e9c. 2026', pr: 'Bureau', times: '1 fois', tags: 'support', sup: 1 },\n{ id: 'm9', name: 'Pince serre-c\u00e2bles', pile: 'Atelier', material: 'PLA noir', color: 'black', shape: 'plate', last: '30 sept. 2026', pr: 'Bureau', times: '9 fois', tags: 'fixation', sup: 1 },\n{ id: 'm10', name: 'Pince du bras robot', pile: 'Robotique', material: 'PETG bleu', color: 'blue', shape: 'box', last: '25 sept. 2026', pr: 'Atelier', times: '2 fois', tags: '' },\n{ id: 'm11', name: 'Bouton de tiroir', pile: 'Rechanges', material: 'PLA blanc', color: 'white', shape: 'cyl', last: '9 juin 2026', pr: 'Bureau', times: '1 fois', tags: '' },\n{ id: 'm12', name: 'Clip de store', pile: 'Rechanges', material: 'PETG noir', color: 'black', shape: 'plate', last: '14 ao\u00fbt 2026', pr: 'Atelier', times: '3 fois', tags: '\u00e9t\u00e9 fixation' },\n{ id: 'm13', name: 'Pot \u00e0 crayons', pile: 'Les filles', material: 'PLA vert', color: 'green', shape: 'cyl', last: '1 sept. 2026', pr: 'Bureau', times: '2 fois', tags: '' },\n{ id: 'm14', name: 'Porte-cl\u00e9s pr\u00e9nom', pile: 'Les filles', material: 'PLA orange', color: 'orange', shape: 'plate', last: '20 d\u00e9c. 2025', pr: 'Bureau', times: '4 fois', tags: '' }\n];\nvar deco = function (m) {\nvar o = Object.assign({}, m, SH[m.shape], PAL[m.color]);\no.pick = function () { self.setState({ sel: m.id, toast: null }); };\no.ring = m.id === sel ? 'box-shadow: 0 0 0 2px #2563EB;' : 'box-shadow: 0 1px 2px rgba(0,0,0,.06);';\no.statusStyle = m.kind === 'run' ? 'color: #15803D;' : (m.kind === 'new' ? 'color: #1D4ED8;' : 'color: #6E6E73;');\nreturn o;\n};\nvar all = M.map(deco);\nvar PL = [['Ruches', 24], ['Maison', 41], ['Atelier', 63], ['Robotique', 18], ['Rechanges', 37], ['Les filles', 12]];\nvar piles = PL.map(function (p) {\nvar first = all.filter(function (m) { return m.pile === p[0]; })[0];\nreturn { name: p[0], count: p[1], f: first, ask: false, open: function () { self.setState({ pile: p[0], q: '' }); } };\n});\nif (!st.dismissed) {\npiles.push({ name: 'Supports & fixations', count: 9, f: all[2], ask: !st.kept, open: function () { self.setState({ pile: 'Supports & fixations', q: '' }); } });\n}\nvar terms = q.toLowerCase().trim().split(/\\s+/).filter(Boolean);\nvar search = terms.length > 0;\nvar list = [], listTitle = '';\nif (search) {\nlist = all.filter(function (m) {\nvar hay = (m.name + ' ' + m.pile + ' ' + m.material + ' ' + m.last + ' ' + m.tags).toLowerCase();\nreturn terms.every(function (t) { return hay.indexOf(t) >= 0; });\n});\nlistTitle = 'R\u00e9sultats';\n} else if (pile) {\nlist = all.filter(function (m) { return pile === 'Supports & fixations' ? m.sup : m.pile === pile; });\nlistTitle = pile;\n}\nvar s = deco(M.filter(function (m) { return m.id === sel; })[0] || M[0]);\ns.printerName = s.pr;\nvar G = { m1: 86, m2: 140, m3: 48, m4: 80, m5: 35, m6: 60, m7: 30, m8: 120, m9: 12, m10: 40, m11: 8, m12: 6, m13: 70, m14: 10 };\nvar HEX = { jaune: '#F5B301', noir: '#2B2B2E', blanc: '#F4F4F2', orange: '#F97316', vert: '#22C55E', bleu: '#3B82F6' };\nvar SP = [['PETG jaune', 320, 'AMS 1'], ['PETG jaune', 45, 'Bo\u00eete \u00e0 restes'], ['PLA blanc', 900, 'AMS 2'], ['PETG orange', 40, 'AMS 3'], ['PLA noir', 700, 'AMS 4'], ['PETG noir', 610, '\u00c9tag\u00e8re A'], ['PETG noir', 38, 'Bo\u00eete \u00e0 restes'], ['PLA blanc', 60, 'Bo\u00eete \u00e0 restes'], ['PETG orange', 55, 'Bo\u00eete \u00e0 restes'], ['PLA vert', 420, '\u00c9tag\u00e8re B'], ['PETG bleu', 150, '\u00c9tag\u00e8re B'], ['PLA orange', 25, 'Bo\u00eete \u00e0 restes']];\nvar need = G[s.id] || 50;\nvar match = SP.filter(function (x) { return x[0] === s.material; }).sort(function (a, b) { return b[1] - a[1]; })\n.map(function (x) { return { label: x[0], g: x[1], where: x[2], hex: HEX[x[0].split(' ')[1]] || '#A78BFA' }; });\nvar fil = [], filMsg = '', filStyle = 'color: #15803D;';\nif (match.length && match[0].g >= need) {\nfil = [match[0]];\nfilMsg = match[0].where.indexOf('AMS') === 0 ? 'Une bobine suffit, d\u00e9j\u00e0 dans l\\u2019' + match[0].where + '.' : 'Une bobine suffit, \u00e0 prendre : ' + match[0].where + '.';\n} else {\nvar sum = 0;\nmatch.forEach(function (x) { if (sum < need) { fil.push(x); sum += x.g; } });\nif (sum >= need) { filMsg = fil.length + ' restes combin\u00e9s (' + sum + ' g) : l\\u2019AMS encha\u00eene les bobines.'; filStyle = 'color: #1D4ED8;'; }\nelse { filMsg = 'Il manque ' + (need - sum) + ' g : \u00e0 racheter.'; filStyle = 'color: #B45309;'; }\n}\nvar PRN = [{ id: 'atelier', name: 'Imprimante atelier', state: 'Occup\u00e9e \u00b7 1 h 12', busy: true }, { id: 'bureau', name: 'Imprimante bureau', state: 'Libre', busy: false }];\nvar printers = PRN.map(function (p) {\nreturn {\nname: p.name, state: p.state,\nstyle: p.id === prSel ? 'background: #EEF2FF; box-shadow: inset 0 0 0 2px #2563EB;' : 'background: #F5F5F7;',\nstateStyle: p.busy ? 'color: #B45309;' : 'color: #15803D;',\npick: function () { self.setState({ printer: p.id, toast: null }); }\n};\n});\nvar prName = PRN.filter(function (p) { return p.id === prSel; })[0].name;\nvar hint = function (label, val) { return { label: label, go: function () { self.setState({ q: val }); } }; };\nreturn {\nq: q,\nonQ: function (e) { self.setState({ q: e.target.value }); },\nhints: [hint('grille ruche', 'grille ruche'), hint('PETG cet \u00e9t\u00e9', 'petg \u00e9t\u00e9'), hint('supports', 'support')],\nshowHome: !search && !pile,\nshowList: search || !!pile,\nnow: all.filter(function (m) { return m.kind; }),\npiles: piles,\nkeep: function () { self.setState({ kept: true }); },\ndismiss: function () { self.setState({ dismissed: true }); },\nlist: list, listTitle: listTitle,\nlistCount: list.length + (list.length > 1 ? ' mod\u00e8les' : ' mod\u00e8le'),\nempty: list.length === 0,\nback: function () { self.setState({ pile: null, q: '' }); },\ns: s, printers: printers, need: need, fil: fil, filMsg: filMsg, filStyle: filStyle,\nprint: function () { self.setState({ toast: 'Envoy\u00e9 au slicer \u00b7 ' + prName }); },\ntoast: st.toast || '', noToast: !st.toast\n};\n}\n}\n"), "bobines": mk("#t-bobines", "\nclass Component extends DCLogic {\nrenderVals() {\nvar self = this, st = this.state || {};\nvar HEX = { jaune: '#F5B301', noir: '#2B2B2E', blanc: '#F4F4F2', orange: '#F97316', vert: '#22C55E', bleu: '#3B82F6', rouge: '#DC2626', gris: '#9CA3AF' };\nvar base = [\n['PETG', 'jaune', 320, 'AMS 1'], ['PETG', 'jaune', 45, 'Bo\u00eete \u00e0 restes'], ['PLA', 'blanc', 900, 'AMS 2'], ['PETG', 'orange', 40, 'AMS 3'],\n['PLA', 'noir', 700, 'AMS 4'], ['PETG', 'noir', 610, '\u00c9tag\u00e8re A'], ['PETG', 'noir', 38, 'Bo\u00eete \u00e0 restes'], ['PLA', 'blanc', 60, 'Bo\u00eete \u00e0 restes'],\n['PETG', 'orange', 55, 'Bo\u00eete \u00e0 restes'], ['PLA', 'vert', 420, '\u00c9tag\u00e8re B'], ['PETG', 'bleu', 150, '\u00c9tag\u00e8re B'], ['PLA', 'orange', 25, 'Bo\u00eete \u00e0 restes']\n];\nvar all = base.concat(st.added || []).map(function (b) {\nvar col = (b[1] || '').toLowerCase().trim();\nreturn { mat: b[0], col: col, g: b[2], where: b[3], label: b[0] + ' ' + col, hex: HEX[col] || '#A78BFA', rest: b[2] < 100, pct: Math.max(3, Math.min(100, Math.round(b[2] / 10))), radius: Math.max(11, Math.round(10 + 16 * Math.min(1, b[2] / 1000))) };\n});\nvar f = st.filter || 'Tout';\nvar shown = all.filter(function (s) { return f === 'Tout' ? true : (f === 'Restes' ? s.rest : s.mat === f); });\nvar filters = ['Tout', 'PLA', 'PETG', 'Restes'].map(function (l) {\nreturn { label: l, style: l === f ? 'background: #1D1D1F; color: #FFFFFF;' : 'background: #E8E8ED; color: #3A3A3C;', pick: function () { self.setState({ filter: l }); } };\n});\nvar ams = ['AMS 1', 'AMS 2', 'AMS 3', 'AMS 4'].map(function (w, i) {\nvar s = all.filter(function (x) { return x.where === w; })[0];\nreturn s ? { slot: i + 1, label: s.label, hex: s.hex, grams: s.g + ' g restants' } : { slot: i + 1, label: 'Vide', hex: '#FFFFFF', grams: '\u2014' };\n});\nvar restes = all.filter(function (s) { return s.rest; }).length;\nreturn {\nsummary: all.length + ' bobines \u00b7 dont ' + restes + ' restes',\nshowForm: !!st.form,\ntoggleForm: function () { self.setState({ form: !st.form }); },\nfMat: st.fMat || 'PLA', fCol: st.fCol || '', fG: st.fG || '', fWhere: st.fWhere || '\u00c9tag\u00e8re A',\nonMat: function (e) { self.setState({ fMat: e.target.value }); },\nonCol: function (e) { self.setState({ fCol: e.target.value }); },\nonG: function (e) { self.setState({ fG: e.target.value }); },\nonWhere: function (e) { self.setState({ fWhere: e.target.value }); },\nsave: function (e) {\ne.preventDefault();\nvar g = parseInt(st.fG, 10);\nif (!st.fCol || !g) return;\nself.setState({ added: (st.added || []).concat([[st.fMat || 'PLA', st.fCol, g, st.fWhere || '\u00c9tag\u00e8re A']]), form: false, fCol: '', fG: '' });\n},\nfilters: filters, spools: shown, ams: ams\n};\n}\n}\n"), "creer": mk("#t-creer", "\nclass Component extends DCLogic {\nrenderVals() {\nvar self = this, st = this.state || {};\nvar eng = st.eng || 'claude', vi = st.v == null ? 1 : st.v;\nvar d = st.d || 22.2, t = st.t || 4, w = st.w || 12, vis = st.vis || 3.2;\nvar V = [\n{ name: 'Collier \u00e0 oreilles', note: 'Deux oreilles serr\u00e9es par une vis M3. Le plus solide.', tabX: 38, tabW: 24, gapX: 46, gapW: 8, earX: 30, earW: 40 },\n{ name: 'Collier avec patte', note: 'Patte plate au-dessus pour visser la sonnette d\\u2019origine.', tabX: 30, tabW: 40, gapX: 0, gapW: 0, earX: 44, earW: 12 },\n{ name: 'Clip sans vis', note: 'Se clipse sur le guidon. Rapide, moins serr\u00e9.', tabX: 40, tabW: 20, gapX: 36, gapW: 28, earX: 0, earW: 0 }\n];\nvar variants = V.map(function (v, i) {\nreturn Object.assign({}, v, { ring: i === vi ? 'box-shadow: 0 0 0 2px #2563EB;' : 'box-shadow: 0 1px 2px rgba(0,0,0,.06);', pick: function () { self.setState({ v: i, saved: false }); } });\n});\nvar sel = V[vi];\nvar f = function (n) { return (Math.round(n * 10) / 10).toString(); };\nvar who = eng === 'claude' ? 'Claude' : 'GPT';\nvar lines = [\n'// ' + sel.name + ' pour sonnette \u2014 \u00e9crit par ' + who,\n'diametre_guidon = ' + f(d) + ';   // mm',\n'epaisseur       = ' + f(t) + ';',\n'largeur         = ' + f(w) + ';',\n'trou_vis        = ' + f(vis) + ';',\n'',\n'difference() {',\n'  union() {',\n'    cylinder(h = largeur, d = diametre_guidon + 2 * epaisseur);',\nvi === 1 ? '    translate([-10, diametre_guidon / 2, 0]) cube([20, epaisseur + 6, largeur]);' : '    translate([-6, diametre_guidon / 2, 0]) cube([12, epaisseur + 4, largeur]);',\nvi === 0 ? '    translate([-10, -diametre_guidon / 2 - 8, 0]) cube([20, 8, largeur]);  // oreilles' : (vi === 2 ? '    // clip : pas de vis' : '    // patte de fixation de la sonnette'),\n'  }',\n'  cylinder(h = largeur, d = diametre_guidon);',\nvi === 2 ? '  translate([-diametre_guidon * 0.3, -diametre_guidon, 0]) cube([diametre_guidon * 0.6, diametre_guidon / 2, largeur]);' : '  translate([0, 0, largeur / 2]) rotate([0, 90, 0]) cylinder(h = 60, d = trou_vis, center = true);',\n'}'\n];\nvar mk = function (label, key, val, min, max, step) {\nreturn { label: label, val: f(val), min: min, max: max, step: step, on: function (e) { var o = { saved: false }; o[key] = parseFloat(e.target.value); self.setState(o); } };\n};\nvar chat = st.chat || [{ who: 'ia', text: who + ' : trois propositions pr\u00eates. Le diam\u00e8tre vient de votre mesure (22,2 mm).' }];\nreturn {\nengines: [['claude', 'Claude'], ['gpt', 'GPT']].map(function (e) {\nreturn { name: e[1], style: e[0] === eng ? 'background: #FFFFFF; color: #1D1D1F; box-shadow: 0 1px 2px rgba(0,0,0,.1);' : 'background: transparent; color: #6E6E73;', pick: function () { self.setState({ eng: e[0] }); } };\n}),\nengineName: who,\nregen: function () { self.setState({ gen: (st.gen || 0) + 1 }); },\ngenNote: st.gen ? 'Nouvelles propositions g\u00e9n\u00e9r\u00e9es par ' + who + '.' : 'Envoy\u00e9 \u00e0 ' + who + ' par API, r\u00e9ponse en quelques secondes.',\nvariants: variants, sel: sel,\ncode: lines.join('\\n'),\nparams: [mk('Diam\u00e8tre du guidon', 'd', d, 19, 35, 0.1), mk('\u00c9paisseur', 't', t, 2, 8, 0.5), mk('Largeur', 'w', w, 6, 20, 1), mk('Trou de vis', 'vis', vis, 2, 5, 0.1)],\nchat: chat.map(function (c) { return { text: c.text, style: c.who === 'me' ? 'align-self: flex-end; background: #2563EB; color: #FFFFFF; padding: 8px 12px; border-radius: 14px; max-width: 80%;' : 'align-self: flex-start; background: #F5F5F7; padding: 8px 12px; border-radius: 14px; max-width: 80%;' }; }),\ndraft: st.draft || '',\nonDraft: function (e) { self.setState({ draft: e.target.value }); },\nask: function (e) {\ne.preventDefault();\nvar msg = (st.draft || '').trim(); if (!msg) return;\nvar o = { draft: '', saved: false }, reply = '';\nvar num = msg.match(/(\\d+(?:[.,]\\d+)?)/);\nif (/\u00e9pais|epais/i.test(msg)) { o.t = Math.min(8, t + 1); reply = '\u00e9paisseur pass\u00e9e de ' + f(t) + ' \u00e0 ' + f(o.t) + ' mm.'; }\nelse if (num) { o.d = Math.min(35, Math.max(19, parseFloat(num[1].replace(',', '.')))); reply = 'diam\u00e8tre du guidon r\u00e9gl\u00e9 \u00e0 ' + f(o.d) + ' mm.'; }\nelse { reply = 'modification appliqu\u00e9e au code, aper\u00e7u mis \u00e0 jour.'; }\no.chat = chat.concat([{ who: 'me', text: msg }, { who: 'ia', text: who + ' : ' + reply }]);\nself.setState(o);\n},\nsave: function () { self.setState({ saved: true }); },\nsaved: !!st.saved\n};\n}\n}\n") };
+const app = createApp({ setup() {
+  const h = ref(location.hash);
+  addEventListener('hashchange', () => { h.value = location.hash; scrollTo(0, 0); });
+  const screen = computed(() => h.value === '#bobines' ? 'bobines' : h.value === '#creer' ? 'creer' : 'home');
+  return { screen };
+} });
+Object.entries(screens).forEach(([k, c]) => app.component(k, c));
+app.mount('#app');
+</script>
+</body>
+</html>
